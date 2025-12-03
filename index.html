@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:image/x-icon;base64,AAABAAEAICAAAAEAIACoEAAAFgAAACgAAAAgAAAAQAAAAAEAIAC0EAAAFgAAAAAAAAAAAAAAAAD///8A">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AUDIO2CELLULAR AUTOMATA ‧₊˚♪ 𝄞₊˚⊹ (Light Mode)</title>
+  <style>
+    :root{
+      --bg:#fafafa;
+      --fg:#111;
+      --muted:#666;
+      --accent:#0b76ff;
+      --panel: rgba(255,255,255,0.85);
+      --border:#e6e6e6;
+    }
+    html,body{height:100%;margin:0;font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+    .wrap{display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:flex-start;padding:28px 28px 80px}
+    .toprow{display:flex;gap:12px;align-items:center;width:100%;max-width:1400px}
+    h3{margin:0;font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+    .canvas-wrap{width:100%;max-width:1400px;display:flex;justify-content:center;align-items:center}
+    canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,0.06);background:#fff}
+    .panel{
+      position:fixed;right:20px;top:20px;width:320px;padding:12px;border-radius:0;background:var(--panel);backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(15,15,15,0.08);border:1px solid var(--border);
+      display:flex;flex-direction:column;gap:10px;z-index:40
+    }
+    .panel h4{margin:0;font-size:14px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    label{font-size:13px;color:var(--muted)}
+    select,input[type=range]{width:100%}
+    .small{font-size:13px;padding:6px 8px;border-radius:0;border:1px solid var(--border);background:white}
+    .btn{background:white;border:1px solid var(--border);color:var(--fg);padding:8px 10px;border-radius:0;cursor:pointer}
+
+    .help{position:fixed;left:18px;bottom:18px;color:var(--muted);font-size:13px}
+    @media (max-width:760px){
+      .panel{right:10px;left:10px;width:auto}
+    }
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  width: 160px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #fff;
+}
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: #fff;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;
+  margin-top: -5px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;}
+</style>
+</head>
+<body>
+ 
+  <audio id="audio" crossorigin="anonymous"></audio>
+  
+<div class="wrap">
+<div class="toprow">
+<h3>AUDIO2CELLULAR AUTOMATA ‧₊˚♪ 𝄞₊˚⊹</h3>
+</div>
+<div class="canvas-wrap">
+<canvas id="c"></canvas>
+</div>
+<div style="width:100%;max-width:1400px;margin-top:8px;color:var(--muted);font-size:13px">Drag & drop an MP3 onto the canvas or open the panel to upload. Use the panel to change modes, palettes, and synesthetic mappings. Keyboard shortcuts: 1=Life, 2=Lenia, 3=Elem1D, P=cycle palettes, F=fullscreen.</div>
+</div>
+  <div class="panel" id="panel">
+    <h4>⋆˚♬. CONTROLS ⋆˚♬. </h4>
+    <div class="row">
+      <label for="file" style="flex:1">Audio</label>
+      <input id="file" type="file" accept="audio/*" />
+    </div>
+    <div class="row">
+      <button id="play" class="btn">Play</button>
+      <button id="stop" class="btn">Stop</button>
+      <button id="fullscreen" class="btn">Fullscreen</button>
+    </div>
+    <div class="row">
+      <label for="mode">CA Mode</label>
+      <select id="mode" class="small">
+        <option value="life">Game of Life</option>
+        <option value="lenia" selected>Lenia-like (smooth)</option>
+        <option value="elem1d">Elementary CA (1D)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="palette">Palette</label>
+      <select id="palette" class="small">
+        <option value="mono">Monochrome</option>
+        <option value="warm">Warm tone</option>
+        <option value="cool">Cool tone</option>
+        <option value="neon">Neon</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="syn">Audio 2 Color</label>
+      <select id="syn" class="small">
+        <option value="off">Off</option>
+        <option value="centroid">Spectral centroid</option>
+        <option value="bass">Bass energy</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label style="flex:1">Cell size</label>
+      <select id="cellSize" class="small">
+        <option value="6">6px</option>
+        <option value="8" selected>8px</option>
+        <option value="10">10px</option>
+        <option value="12">12px</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label style="flex:1">Fluidity</label>
+      <input id="fluidity" type="range" min="0.01" max="0.5" step="0.01" value="0.12">
+    </div>
+
+    <div class="row">
+      <label style="flex:1">Diffusion</label>
+      <input id="diffusion" type="range" min="0" max="4" step="1" value="2">
+    </div>
+
+    <div class="row">
+      <label style="flex:1">Speed</label>
+      <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1">
+    </div>
+
+    <div class="row">
+      <label style="flex:1">Palette preview</label>
+      <div id="palettePreview" style="height:28px;border-radius:6px;background:linear-gradient(90deg,#ddd,#bbb);width:100%"></div>
+    </div>
+
+    <div class="row" style="justify-content:flex-end">
+      <button id="reset" class="btn">REGEN</button>
+</div>
+</div>
+<script>
+const fileInput = document.getElementById('file');
+const playBtn = document.getElementById('play');
+const stopBtn = document.getElementById('stop');
+const fullscreenBtn = document.getElementById('fullscreen');
+const modeSelect = document.getElementById('mode');
+const paletteSelect = document.getElementById('palette');
+const synSelect = document.getElementById('syn');
+const cellSizeSelect = document.getElementById('cellSize');
+const fluidityInput = document.getElementById('fluidity');
+const diffusionInput = document.getElementById('diffusion');
+const speedInput = document.getElementById('speed');
+const resetBtn = document.getElementById('reset');
+const palettePreview = document.getElementById('palettePreview');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let audioCtx, analyser, sourceNode, audioEl;
+let freqData, timeData;
+let rafId = null;
+let cols = 0, rows = 0, cellSize = Number(cellSizeSelect.value);
+let grid, nextGrid;
+let lastTick = 0;
+function resizeCanvas(){
+const ratio = window.devicePixelRatio || 1;
+const maxW = Math.min(window.innerWidth - 56, 1400);
+const w = Math.floor(maxW * ratio);
+const h = Math.floor((window.innerHeight - 220) * ratio);
+canvas.width = Math.max(200, w);
+canvas.height = Math.max(120, h);
+resetGrid();
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+function resetGrid(seedType='random'){
+cellSize = Number(cellSizeSelect.value);
+cols = Math.floor(canvas.width / cellSize);
+rows = Math.floor(canvas.height / cellSize);
+grid = new Float32Array(cols * rows);
+nextGrid = new Float32Array(cols * rows);
+  if(seedType === 'center'){
+    grid.fill(0);
+    grid[Math.floor(rows/2)*cols + Math.floor(cols/2)] = 1;
+  } else {
+    for(let i=0;i<grid.length;i++) grid[i] = Math.random() < 0.08 ? 1 : 0;
+  }
+}
+function idx(x,y){ x = (x + cols) % cols; y = (y + rows) % rows; return y * cols + x; }
+function paletteLookup(name, v, audioFactor=1){
+  if(name === 'mono'){
+    const L = Math.round(255 * v * audioFactor);
+    return [L,L,L]; }
+  if(name === 'warm'){
+    const r = Math.round(255 * v * audioFactor);
+    const g = Math.round(120 * v * audioFactor);
+    const b = Math.round(60 * v * audioFactor);
+    return [r,g,b]; }
+  if(name === 'cool'){
+    const r = Math.round(40 * v * audioFactor);
+    const g = Math.round(140 * v * audioFactor);
+    const b = Math.round(240 * v * audioFactor);
+    return [r,g,b]; }
+  const r = Math.round(120 * v * audioFactor);
+  const g = Math.round(255 * v * audioFactor);
+  const b = Math.round(200 * v * audioFactor);
+  return [r,g,b]; }
+function updatePalettePreview(){
+  const name = paletteSelect.value;
+  let css = '';
+  if(name === 'mono') css = 'linear-gradient(90deg,#111,#666)';
+  if(name === 'warm') css = 'linear-gradient(90deg,#ffd1b3,#ff8a4b)';
+  if(name === 'cool') css = 'linear-gradient(90deg,#a8e0ff,#006994)';
+  if(name === 'neon') css = 'linear-gradient(90deg,#7ef9c3,#6a5cff)';
+  palettePreview.style.background = css;
+}
+paletteSelect.addEventListener('change', updatePalettePreview);
+updatePalettePreview();
+fileInput.addEventListener('change', async (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  await setupAudioFromFile(f);
+});
+async function setupAudioFromFile(file){
+  stop();
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const url = URL.createObjectURL(file);
+  audioEl = new Audio(url);
+  sourceNode?.disconnect?.();
+  sourceNode = audioCtx.createMediaElementSource(audioEl);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.85;
+  sourceNode.connect(analyser);
+  analyser.connect(audioCtx.destination);
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+  timeData = new Uint8Array(analyser.fftSize);
+  resetGrid();
+}
+function stepLife(){
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+    let n=0;
+    for(let oy=-1;oy<=1;oy++) for(let ox=-1;ox<=1;ox++) if(ox||oy) n += grid[idx(x+ox,y+oy)]>0.5?1:0;
+    const i = idx(x,y);
+    const alive = grid[i] > 0.5;
+    if(alive) nextGrid[i] = (n===2 || n===3) ? 1 : 0;
+    else nextGrid[i] = (n===3) ? 1 : 0;
+    }
+  }
+  const fluid = Number(fluidityInput.value);
+  for(let i=0;i<grid.length;i++) grid[i] = grid[i] + (nextGrid[i] - grid[i]) * fluid;
+}
+function stepLenia(audioEnergy){
+  const k = Number(diffusionInput.value);
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+      let sum=0, count=0;
+      for(let oy=-k;oy<=k;oy++) for(let ox=-k;ox<=k;ox++){
+        sum += grid[idx(x+ox,y+oy)]; count++;
+      }
+      const avg = sum/count;
+      const i = idx(x,y);
+      const change = (avg - grid[i]) * 0.2 + audioEnergy * 0.03;
+      const fluid = Number(fluidityInput.value);
+      nextGrid[i] = Math.max(0, Math.min(1, grid[i] + change * fluid));
+    }
+  }
+  grid.set(nextGrid);
+}
+
+function stepElem1D(){
+  for(let y=rows-1;y>0;y--) for(let x=0;x<cols;x++) grid[idx(x,y)] = grid[idx(x,y-1)];
+  const rule = 30; 
+  for(let x=1;x<cols-1;x++){
+    const left = grid[idx(x-1,1)]>0.5?1:0;
+    const mid = grid[idx(x,1)]>0.5?1:0;
+    const right = grid[idx(x+1,1)]>0.5?1:0;
+    const pattern = (left<<2)|(mid<<1)|right;
+    grid[idx(x,0)] = ((rule >> pattern) & 1) ? 1 : 0;
+  }
+}
+function draw(audioFactor){
+  const img = ctx.createImageData(canvas.width, canvas.height);
+  const pixels = img.data;
+  const pal = paletteSelect.value;
+  const size = cellSize;
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+      const v = Math.max(0, Math.min(1, grid[idx(x,y)]));
+      if(v <= 0.01) continue;
+      const [r,g,b] = paletteLookup(pal, v, audioFactor);
+      const px = x * size;
+      const py = y * size;
+      for(let yy=0; yy<size; yy++){
+        const pyc = py+yy;
+        if(pyc >= canvas.height) continue;
+        for(let xx=0; xx<size; xx++){
+          const pxc = px+xx;
+          if(pxc >= canvas.width) continue;
+          const i = (pyc * canvas.width + pxc) * 4;
+          pixels[i] = pixels[i] * (1 - 0.85) + r * 0.85;
+          pixels[i+1] = pixels[i+1] * (1 - 0.85) + g * 0.85;
+          pixels[i+2] = pixels[i+2] * (1 - 0.85) + b * 0.85;
+          pixels[i+3] = 255;
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function tick(t){
+  const speed = Number(speedInput.value);
+  if(!lastTick) lastTick = t;
+  const dt = (t - lastTick) / 1000;
+  if(dt >= 0.016 / speed){
+    if(analyser){
+      analyser.getByteFrequencyData(freqData);
+      const bassBins = Math.max(2, Math.floor(freqData.length * 0.08));
+      let bass = 0;
+      for(let i=0;i<bassBins;i++) bass += freqData[i];
+      bass = bass / (bassBins*255);
+      const centroid = (()=>{ const den = freqData.reduce((a,b)=>a+b,0)||1; return (freqData.reduce((a,b,i)=>a + b*i,0)/den)/freqData.length; })();
+      let audioFactor = 1;
+      if(synSelect.value === 'centroid') audioFactor = centroid + 0.2;
+      if(synSelect.value === 'bass') audioFactor = bass + 0.2;
+
+      const mode = modeSelect.value;
+      if(mode === 'life') stepLife();
+      else if(mode === 'lenia') stepLenia(bass);
+      else stepElem1D();
+
+      draw(audioFactor);
+    }
+    lastTick = t;
+  }
+  rafId = requestAnimationFrame(tick);
+}
+playBtn.addEventListener('click', ()=>{
+  if(!audioEl) return alert('Choose an audio file first');
+  audioEl.play();
+  audioCtx && audioCtx.resume();
+  if(!rafId) rafId = requestAnimationFrame(tick);
+});
+
+stopBtn.addEventListener('click', ()=>{
+  if(audioEl){ audioEl.pause(); audioEl.currentTime = 0; }
+  if(rafId) { cancelAnimationFrame(rafId); rafId = null; }
+});
+
+fullscreenBtn.addEventListener('click', ()=>{
+  if(!document.fullscreenElement) canvas.requestFullscreen(); else document.exitFullscreen();
+});
+resetBtn.addEventListener('click', ()=> resetGrid('random'));
+cellSizeSelect.addEventListener('change', ()=> resetGrid());
+canvas.addEventListener('dragover', e=>{ e.preventDefault(); canvas.style.outline='2px dashed rgba(0,0,0,0.06)'; });
+canvas.addEventListener('dragleave', e=>{ canvas.style.outline=''; });
+canvas.addEventListener('drop', async (e)=>{ e.preventDefault(); canvas.style.outline=''; const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f){ fileInput.files = e.dataTransfer.files; await setupAudioFromFile(f); } });
+window.addEventListener('keydown', (e)=>{
+  if(e.key === '1') modeSelect.value='life';
+  if(e.key === '2') modeSelect.value='lenia';
+  if(e.key === '3') modeSelect.value='elem1d';
+  if(e.key.toLowerCase() === 'p'){
+    const opts = ['mono','warm','cool','neon'];
+    const cur = opts.indexOf(paletteSelect.value);
+    paletteSelect.value = opts[(cur+1)%opts.length]; updatePalettePreview();
+  }
+  if(e.key.toLowerCase() === 'f') fullscreenBtn.click();
+});
+fileInput.addEventListener('change', async (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const url = URL.createObjectURL(f);
+  audioEl = new Audio(url);
+  audioEl.crossOrigin = 'anonymous';
+  sourceNode?.disconnect?.();
+  sourceNode = audioCtx.createMediaElementSource(audioEl);
+  analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.85;
+  sourceNode.connect(analyser); analyser.connect(audioCtx.destination);
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+  timeData = new Uint8Array(analyser.fftSize);
+  resetGrid();
+});
+resetGrid();
+</script>
+</body>
+</html>
